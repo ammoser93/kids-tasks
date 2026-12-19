@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Kids Tasks emblem">
+  <!-- Full-bleed twilight slate canvas (safe for iOS squircle & Android circular mask) -->
+  <rect width="512" height="512" fill="#3B5368"/>
+  <!-- Subtle warm radial glow behind medallion -->
+  <circle cx="256" cy="256" r="186" fill="#466179"/>
+  <!-- Inner matte warm paper medallion (strictly within Android 80% safe circle) -->
+  <circle cx="256" cy="256" r="158" fill="#F6F2E9"/>
+  <circle cx="256" cy="256" r="144" fill="none" stroke="#D9D1C3" stroke-width="5"/>
+  <!-- Friendly warm gold 5-point star centered in medallion -->
+  <path d="M256 130 L289 202 L368 212 L310 266 L325 344 L256 306 L187 344 L202 266 L144 212 L223 202 Z"
+        fill="#DDA84F" stroke="#3B5368" stroke-width="11" stroke-linejoin="round"/>
+  <!-- Bold crisp checkmark cradled inside the star -->
+  <path d="M214 252 L244 282 L302 216"
+        fill="none" stroke="#243544" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Two tiny calm bedtime sparkle stars inside the safe zone -->
+  <circle cx="156" cy="176" r="7" fill="#DDA84F"/>
+  <circle cx="356" cy="176" r="6" fill="#DDA84F"/>
+</svg>

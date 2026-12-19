@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kids-tasks-v1.0';
+const CACHE_NAME = 'kids-tasks-v1.1';
 
 const APP_SHELL = [
   './',
@@ -28,6 +28,13 @@ const APP_SHELL = [
   './assets/tasks/nose-spray.jpg',
   './assets/tasks/tongue-workout.jpg',
   './assets/tasks/pick-a-book.jpg',
+  './assets/tasks/sweep.jpg',
+  './assets/tasks/mop.jpg',
+  './assets/tasks/wipe-baseboards.jpg',
+  './assets/tasks/fold-clothes.jpg',
+  './assets/tasks/dishes.jpg',
+  './assets/tasks/pick-up-bedroom.jpg',
+  './assets/tasks/pick-up-living-room.jpg',
 ];
 
 self.addEventListener('install', function (event) {

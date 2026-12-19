@@ -1,12 +1,13 @@
 (function () {
   'use strict';
 
-  var NOW = '2026-12-18T21:00:00.000Z';
+  var NOW = '2026-12-19T14:40:00.000Z';
 
   /**
    * Built-in storybook artwork gallery available in Admin when creating or editing tasks.
    */
   var BUILTIN_ARTWORK = [
+    // Bedtime
     { id: 'pick-up-toys', label: 'Pick up toys', src: './assets/tasks/pick-up-toys.jpg' },
     { id: 'go-potty', label: 'Go potty', src: './assets/tasks/go-potty.jpg' },
     { id: 'put-on-pajamas', label: 'Put on pajamas', src: './assets/tasks/put-on-pajamas.jpg' },
@@ -16,6 +17,14 @@
     { id: 'nose-spray', label: 'Nose spray', src: './assets/tasks/nose-spray.jpg' },
     { id: 'tongue-workout', label: 'Tongue workout', src: './assets/tasks/tongue-workout.jpg' },
     { id: 'pick-a-book', label: 'Pick a book', src: './assets/tasks/pick-a-book.jpg' },
+    // House Chores
+    { id: 'sweep', label: 'Sweep', src: './assets/tasks/sweep.jpg' },
+    { id: 'mop', label: 'Mop', src: './assets/tasks/mop.jpg' },
+    { id: 'wipe-baseboards', label: 'Wipe baseboards', src: './assets/tasks/wipe-baseboards.jpg' },
+    { id: 'fold-clothes', label: 'Fold clothes', src: './assets/tasks/fold-clothes.jpg' },
+    { id: 'dishes', label: 'Dishes', src: './assets/tasks/dishes.jpg' },
+    { id: 'pick-up-bedroom', label: 'Pick up bedroom', src: './assets/tasks/pick-up-bedroom.jpg' },
+    { id: 'pick-up-living-room', label: 'Pick up living room', src: './assets/tasks/pick-up-living-room.jpg' },
   ];
 
   var DEFAULT_PROFILES = [
@@ -37,20 +46,34 @@
     },
   ];
 
+  var BEDTIME_ROUTINE = {
+    id: 'routine_bedtime',
+    name: 'Bedtime',
+    subtitle: 'Tap each picture when finished',
+    icon: 'moon',
+    sortOrder: 0,
+    active: true,
+    createdAt: NOW,
+    updatedAt: NOW,
+  };
+
+  var HOUSE_CHORES_ROUTINE = {
+    id: 'routine_house_chores',
+    name: 'House Chores',
+    subtitle: 'Help take care of our home',
+    icon: 'home',
+    sortOrder: 1,
+    active: true,
+    createdAt: NOW,
+    updatedAt: NOW,
+  };
+
   var DEFAULT_ROUTINES = [
-    {
-      id: 'routine_bedtime',
-      name: 'Bedtime',
-      subtitle: 'Tap each picture when finished',
-      icon: 'moon',
-      sortOrder: 0,
-      active: true,
-      createdAt: NOW,
-      updatedAt: NOW,
-    },
+    BEDTIME_ROUTINE,
+    HOUSE_CHORES_ROUTINE,
   ];
 
-  var DEFAULT_TASKS = [
+  var BEDTIME_TASKS = [
     {
       id: 'task_pick_up_toys',
       routineId: 'routine_bedtime',
@@ -170,12 +193,120 @@
     },
   ];
 
+  var HOUSE_CHORES_TASKS = [
+    {
+      id: 'task_sweep',
+      routineId: 'routine_house_chores',
+      title: 'Sweep the floor',
+      hint: 'Sweep crumbs into the dustpan',
+      image: './assets/tasks/sweep.jpg',
+      imageDataUrl: '',
+      sortOrder: 0,
+      enabled: true,
+      profileIds: [],
+      createdAt: NOW,
+      updatedAt: NOW,
+    },
+    {
+      id: 'task_mop',
+      routineId: 'routine_house_chores',
+      title: 'Mop the floor',
+      hint: 'Make the floor clean and shiny',
+      image: './assets/tasks/mop.jpg',
+      imageDataUrl: '',
+      sortOrder: 1,
+      enabled: true,
+      profileIds: [],
+      createdAt: NOW,
+      updatedAt: NOW,
+    },
+    {
+      id: 'task_wipe_baseboards',
+      routineId: 'routine_house_chores',
+      title: 'Wipe baseboards',
+      hint: 'Wipe along the bottom of the walls',
+      image: './assets/tasks/wipe-baseboards.jpg',
+      imageDataUrl: '',
+      sortOrder: 2,
+      enabled: true,
+      profileIds: [],
+      createdAt: NOW,
+      updatedAt: NOW,
+    },
+    {
+      id: 'task_fold_clothes',
+      routineId: 'routine_house_chores',
+      title: 'Fold clothes',
+      hint: 'Fold clean laundry into neat stacks',
+      image: './assets/tasks/fold-clothes.jpg',
+      imageDataUrl: '',
+      sortOrder: 3,
+      enabled: true,
+      profileIds: [],
+      createdAt: NOW,
+      updatedAt: NOW,
+    },
+    {
+      id: 'task_dishes',
+      routineId: 'routine_house_chores',
+      title: 'Help with dishes',
+      hint: 'Wash, rinse, or put away dishes',
+      image: './assets/tasks/dishes.jpg',
+      imageDataUrl: '',
+      sortOrder: 4,
+      enabled: true,
+      profileIds: [],
+      createdAt: NOW,
+      updatedAt: NOW,
+    },
+    {
+      id: 'task_pick_up_bedroom',
+      routineId: 'routine_house_chores',
+      title: 'Pick up bedroom',
+      hint: 'Tidy bed, toys, and books',
+      image: './assets/tasks/pick-up-bedroom.jpg',
+      imageDataUrl: '',
+      sortOrder: 5,
+      enabled: true,
+      profileIds: [],
+      createdAt: NOW,
+      updatedAt: NOW,
+    },
+    {
+      id: 'task_pick_up_living_room',
+      routineId: 'routine_house_chores',
+      title: 'Pick up living room',
+      hint: 'Straighten pillows, blanket, and floor',
+      image: './assets/tasks/pick-up-living-room.jpg',
+      imageDataUrl: '',
+      sortOrder: 6,
+      enabled: true,
+      profileIds: [],
+      createdAt: NOW,
+      updatedAt: NOW,
+    },
+  ];
+
+  var DEFAULT_TASKS = BEDTIME_TASKS.concat(HOUSE_CHORES_TASKS);
+
+  /**
+   * Non-destructive starter packs merged once into existing devices on upgrade.
+   */
+  var STARTER_PACKS = [
+    {
+      id: 'pack_house_chores_v1',
+      routine: HOUSE_CHORES_ROUTINE,
+      tasks: HOUSE_CHORES_TASKS,
+    },
+  ];
+
   var DEFAULT_SETTINGS = {
     id: 'app_settings',
     activeProfileId: 'kid_emerson',
     activeRoutineId: 'routine_bedtime',
     soundEnabled: true,
     parentLock: false,
+    seededPacks: STARTER_PACKS.map(function (p) { return p.id; }),
     updatedAt: NOW,
   };
 
@@ -185,6 +316,7 @@
 
   window.KidsTasksSeed = {
     BUILTIN_ARTWORK: BUILTIN_ARTWORK,
+    STARTER_PACKS: STARTER_PACKS,
     createInitialData: function () {
       return {
         profiles: clone(DEFAULT_PROFILES),

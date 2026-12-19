@@ -31,6 +31,36 @@
     return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
   }
 
+  function applyStarterPacks() {
+    var packs = (window.KidsTasksSeed && window.KidsTasksSeed.STARTER_PACKS) || [];
+    if (!packs.length) return false;
+    if (!state.settings) state.settings = window.KidsTasksSeed.createInitialData().settings;
+    if (!Array.isArray(state.settings.seededPacks)) state.settings.seededPacks = [];
+
+    var changed = false;
+    packs.forEach(function (pack) {
+      if (state.settings.seededPacks.indexOf(pack.id) >= 0) return;
+
+      var hasRoutine = state.routines.some(function (r) { return r.id === pack.routine.id; });
+      if (!hasRoutine) {
+        var rCopy = clone(pack.routine);
+        rCopy.sortOrder = state.routines.length;
+        state.routines.push(rCopy);
+        pack.tasks.forEach(function (t) {
+          if (!state.tasks.some(function (existing) { return existing.id === t.id; })) {
+            state.tasks.push(clone(t));
+          }
+        });
+      }
+
+      state.settings.seededPacks.push(pack.id);
+      changed = true;
+    });
+
+    if (changed) persist();
+    return changed;
+  }
+
   function loadState() {
     if (state) return state;
     try {
@@ -45,6 +75,7 @@
             progress: Array.isArray(parsed.progress) ? parsed.progress : [],
             settings: parsed.settings || window.KidsTasksSeed.createInitialData().settings,
           };
+          applyStarterPacks();
           return state;
         }
       }

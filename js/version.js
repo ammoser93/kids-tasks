@@ -1,5 +1,5 @@
 window.APP_BUILD_INFO = {
-  version: "v1.0",
-  updatedAt: "Dec 18, 2026 · 9:45 PM",
-  notes: "Initial Bedtime checklist for Emerson & Eden with storybook artwork, fireworks celebration, and Admin editor.",
+  version: "v1.1",
+  updatedAt: "Dec 19, 2026 · 2:45 PM",
+  notes: "Added House Chores routine with 7 storybook illustrations and non-destructive starter migration.",
 };

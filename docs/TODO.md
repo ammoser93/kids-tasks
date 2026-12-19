@@ -33,10 +33,14 @@
   - [x] Single-source `README.md` rendered in-app at `#guide` (`js/guide.js`)
   - [x] Zero-dependency Windows local dev server (`serve.cmd` + `scripts/serve.ps1`)
 
+- [x] **House Chores Routine (`v1.1`)**
+  - [x] Generated 7 matching warm storybook illustrations (`sweep`, `mop`, `wipe-baseboards`, `fold-clothes`, `dishes`, `pick-up-bedroom`, `pick-up-living-room`)
+  - [x] Added non-destructive starter pack migration so existing installed devices receive **House Chores** automatically on update without wiping custom edits or progress
+
 ---
 
 ## Next — Phase 2 (Future Enhancements)
-- [ ] Add more starter routines (e.g., **Morning**, **After School**, **Weekend Chores**) with matching storybook illustrations
+- [ ] Add more starter routines as needed (e.g., **Morning**, **After School**) with matching storybook illustrations
 - [ ] Optional **Firebase Firestore + Google Sign-In** sync across parent phones & kids' tablets (drop into `js/firebase-config.js` & `js/db.js` with `firebase/firestore.rules`)
 - [ ] Optional weekly Google Drive backup script (`scripts/google-drive-backup.gs`)
 - [ ] Optional gentle bedtime timer or read-aloud voice cue per task

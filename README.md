@@ -6,16 +6,9 @@ A calm, Kindle-style picture-first routine checklist PWA designed for young kids
 
 - **Picture-First Checklist:** Large, tappable warm storybook illustrations so kids recognize every bedtime step without needing to read.
 - **1-Tap Kid Switcher:** Switch instantly between **Emerson** and **Eden** right at the top of the screen—each child keeps their own independent checkmarks.
-- **Starter Bedtime Routine (9 Steps):**
-  1. Pick up toys
-  2. Go potty
-  3. Put on pajamas
-  4. Take medicine *(gut pill & droppers — pause/hide anytime in Admin when finished)*
-  5. Floss teeth
-  6. Brush teeth
-  7. Nose spray
-  8. Tongue workout *(myofunctional therapy)*
-  9. Pick a book
+- **Starter Routines:**
+  - **Bedtime (9 Steps):** Pick up toys, Go potty, Put on pajamas, Take medicine *(gut pill & droppers — pause/hide anytime in Admin)*, Floss teeth, Brush teeth, Nose spray, Tongue workout *(myofunctional therapy)*, Pick a book.
+  - **House Chores (7 Steps):** Sweep the floor, Mop the floor, Wipe baseboards, Fold clothes, Help with dishes, Pick up bedroom, Pick up living room.
 - **Manual Reset Only:** Progress never disappears automatically—tap **Reset** whenever you are ready to start fresh.
 - **Fireworks Celebration:** Checking off the final step launches a colorful on-screen fireworks display with an optional gentle celebration chime (and a **Fireworks!** replay button).
 - **Parent Admin (`#admin`):** Add, edit, reorder, hide/show temporary steps, upload custom photos or pick from the built-in storybook gallery, add future routines (Morning, After School, Chores), manage kid profiles, turn on an optional hold-to-unlock Parent Lock, and export/import JSON backups.

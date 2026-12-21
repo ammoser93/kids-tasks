@@ -57,6 +57,7 @@ Individual picture-first steps belonging to a routine.
   "image": "./assets/tasks/pick-up-toys.jpg",
   "imageDataUrl": "",
   "sortOrder": 0,
+  "sortOrderByProfile": {},
   "enabled": true,
   "profileIds": [],
   "createdAt": "2026-12-18T00:00:00.000Z",
@@ -66,7 +67,8 @@ Individual picture-first steps belonging to a routine.
 Notes:
 - `image`: Path to a built-in generated storybook illustration (`./assets/tasks/*.jpg`) or a built-in fallback icon key.
 - `imageDataUrl`: Optional parent-uploaded custom photo (canvas-compressed JPEG `<= 500 KB` so it stays safely under Firestore's 1 MB document limit). Takes priority over `image` if non-empty.
-- `profileIds`: Empty array `[]` means the step applies to **all kids**; otherwise restricts the step to the listed kid IDs.
+- `profileIds`: Empty array `[]` means the step applies to **all kids** (when `enabled !== false`); otherwise restricts the step to the listed kid IDs.
+- `sortOrderByProfile`: Optional `{ [profileId]: number }` map storing per-child custom step ordering (falls back to `sortOrder` when unset).
 
 ---
 

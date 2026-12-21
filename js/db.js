@@ -210,12 +210,24 @@
       loadState();
       state.profiles = state.profiles.filter(function (p) { return p.id !== id; });
       state.progress = state.progress.filter(function (pr) { return pr.profileId !== id; });
+      state.tasks.forEach(function (t) {
+        if (Array.isArray(t.profileIds) && t.profileIds.length > 0 && t.profileIds.indexOf(id) >= 0) {
+          t.profileIds = t.profileIds.filter(function (pid) { return pid !== id; });
+          if (t.profileIds.length === 0) {
+            t.enabled = false;
+          }
+        }
+        if (t.sortOrderByProfile && Object.prototype.hasOwnProperty.call(t.sortOrderByProfile, id)) {
+          delete t.sortOrderByProfile[id];
+        }
+      });
       if (state.settings.activeProfileId === id && state.profiles.length > 0) {
         state.settings.activeProfileId = state.profiles[0].id;
         notify('settings');
       }
       persist();
       notify('profiles');
+      notify('tasks');
       notify('progress');
       return Promise.resolve();
     },

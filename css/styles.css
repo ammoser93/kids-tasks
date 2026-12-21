@@ -806,6 +806,127 @@ html[data-theme="night"] .task-art {
   max-width: 100%;
 }
 
+/* Per-person scope switcher & 1-tap kid toggle chips in Admin */
+.admin-scope-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.admin-scope-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  scrollbar-width: none;
+  max-width: 100%;
+  padding-bottom: 2px;
+}
+
+.admin-scope-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.scope-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-pill);
+  background: var(--bg-page);
+  color: var(--ink-secondary);
+  font-size: 0.84rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.scope-pill.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FDFBF7;
+}
+
+.scope-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.scope-count {
+  font-size: 0.74rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 0.05rem 0.38rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+}
+
+.scope-pill.is-active .scope-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #FDFBF7;
+}
+
+.admin-scope-hint {
+  margin: 0 0 0.75rem;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+.admin-kid-chips-row {
+  margin-top: 0.4rem;
+}
+
+.kid-toggle-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.kid-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 28px;
+  padding: 0.15rem 0.58rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--rule-strong);
+  background: var(--bg-surface);
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+  font-weight: 500;
+  text-decoration: line-through;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.kid-chip-btn.is-on {
+  background: var(--status-ok-bg);
+  border-color: var(--status-ok);
+  color: var(--status-ok);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.kid-chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  opacity: 0.45;
+}
+
+.kid-chip-btn.is-on .kid-chip-dot {
+  opacity: 1;
+}
+
 .admin-list {
   display: flex;
   flex-direction: column;

@@ -232,6 +232,17 @@
     return list.find(function (r) { return r.id === state.settings.activeRoutineId; }) || list[0] || null;
   }
 
+  function getTaskSortOrder(task, profileId) {
+    if (
+      profileId &&
+      task.sortOrderByProfile &&
+      typeof task.sortOrderByProfile[profileId] === 'number'
+    ) {
+      return task.sortOrderByProfile[profileId];
+    }
+    return typeof task.sortOrder === 'number' ? task.sortOrder : 0;
+  }
+
   function getTasksFor(profileId, routineId) {
     return state.tasks
       .filter(function (t) {
@@ -242,7 +253,11 @@
         }
         return true;
       })
-      .sort(function (a, b) { return (a.sortOrder || 0) - (b.sortOrder || 0); });
+      .sort(function (a, b) {
+        var diff = getTaskSortOrder(a, profileId) - getTaskSortOrder(b, profileId);
+        if (diff !== 0) return diff;
+        return (a.sortOrder || 0) - (b.sortOrder || 0);
+      });
   }
 
   function getCompletedIds(profileId, routineId) {

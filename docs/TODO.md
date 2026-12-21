@@ -37,6 +37,12 @@
   - [x] Generated 7 matching warm storybook illustrations (`sweep`, `mop`, `wipe-baseboards`, `fold-clothes`, `dishes`, `pick-up-bedroom`, `pick-up-living-room`)
   - [x] Added non-destructive starter pack migration so existing installed devices receive **House Chores** automatically on update without wiping custom edits or progress
 
+- [x] **Per-Person Task Management in Admin (`v1.2`)**
+  - [x] `All Kids` / per-kid (`Emerson`, `Eden`, ...) scope switcher in **Admin → Routine Steps**
+  - [x] 1-tap per-kid toggle chips right on every step row (no modal required to turn steps on/off per child)
+  - [x] Independent per-kid step ordering (`sortOrderByProfile`) + one-tap reset to shared default order
+  - [x] **+ Add for [Kid]** shortcut pre-selects that child when adding a new step
+
 ---
 
 ## Next — Phase 2 (Future Enhancements)

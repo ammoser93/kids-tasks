@@ -3,8 +3,8 @@
 
   /**
    * Parent Admin View (#admin)
-   * Collapsible Kindle-style cards for maintaining Steps, Routines, Kids,
-   * Reset & Options, and Backup & Restore.
+   * Collapsible Kindle-style cards for maintaining Steps (All Kids or Per-Person),
+   * Routines, Kids Profiles, Reset & Options, and Backup & Restore.
    */
 
   var PROFILE_COLORS = [
@@ -18,6 +18,7 @@
 
   var openSections = { tasks: true };
   var selectedRoutineId = null;
+  var selectedProfileFilter = 'all'; // 'all' | profileId
   var unlockedThisVisit = false;
   var holdTimer = null;
 
@@ -27,6 +28,59 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function isTaskActiveForKid(task, kidId) {
+    if (task.enabled === false) return false;
+    if (!Array.isArray(task.profileIds) || task.profileIds.length === 0) return true;
+    return task.profileIds.indexOf(kidId) >= 0;
+  }
+
+  function getTaskOrderForView(task, profileFilter) {
+    if (
+      profileFilter !== 'all' &&
+      task.sortOrderByProfile &&
+      typeof task.sortOrderByProfile[profileFilter] === 'number'
+    ) {
+      return task.sortOrderByProfile[profileFilter];
+    }
+    return typeof task.sortOrder === 'number' ? task.sortOrder : 0;
+  }
+
+  function hasCustomOrderForKid(tasks, kidId) {
+    return tasks.some(function (t) {
+      return t.sortOrderByProfile && typeof t.sortOrderByProfile[kidId] === 'number';
+    });
+  }
+
+  function toggleTaskForKidPayload(task, kidId, profiles) {
+    var activeIds = profiles
+      .filter(function (p) { return isTaskActiveForKid(task, p.id); })
+      .map(function (p) { return p.id; });
+
+    var idx = activeIds.indexOf(kidId);
+    var turnedOn = false;
+    if (idx >= 0) {
+      activeIds.splice(idx, 1);
+      turnedOn = false;
+    } else {
+      activeIds.push(kidId);
+      turnedOn = true;
+    }
+
+    var patch;
+    if (activeIds.length === 0) {
+      patch = { enabled: false, profileIds: [] };
+    } else if (activeIds.length >= profiles.length) {
+      patch = { enabled: true, profileIds: [] };
+    } else {
+      patch = { enabled: true, profileIds: activeIds };
+    }
+
+    return {
+      turnedOn: turnedOn,
+      task: Object.assign({}, task, patch),
+    };
   }
 
   function compressImageFile(file) {
@@ -91,10 +145,25 @@
     if (!selectedRoutineId || !routines.some(function (r) { return r.id === selectedRoutineId; })) {
       selectedRoutineId = (routines[0] && routines[0].id) || '';
     }
+    if (selectedProfileFilter !== 'all' && !profiles.some(function (p) { return p.id === selectedProfileFilter; })) {
+      selectedProfileFilter = 'all';
+    }
+
+    var activeKidObj = selectedProfileFilter !== 'all'
+      ? profiles.find(function (p) { return p.id === selectedProfileFilter; })
+      : null;
 
     var routineTasks = state.tasks
       .filter(function (t) { return t.routineId === selectedRoutineId; })
-      .sort(function (a, b) { return (a.sortOrder || 0) - (b.sortOrder || 0); });
+      .sort(function (a, b) {
+        var diff = getTaskOrderForView(a, selectedProfileFilter) - getTaskOrderForView(b, selectedProfileFilter);
+        if (diff !== 0) return diff;
+        return (a.sortOrder || 0) - (b.sortOrder || 0);
+      });
+
+    var activeCountForKid = activeKidObj
+      ? routineTasks.filter(function (t) { return isTaskActiveForKid(t, activeKidObj.id); }).length
+      : routineTasks.filter(function (t) { return t.enabled !== false; }).length;
 
     var html = [];
     html.push('<div class="view-reading">');
@@ -102,21 +171,23 @@
       '<div class="page-header">' +
         '<div>' +
           '<h1 class="page-title">Admin &amp; Routines</h1>' +
-          '<p class="page-sub">Maintain steps, pause temporary items, add new routines, or back up your data.</p>' +
+          '<p class="page-sub">Customize steps for all kids or individually per child, add routines, or back up your data.</p>' +
         '</div>' +
         '<a href="#checklist" class="btn">Back to Checklist</a>' +
       '</div>'
     );
 
-    /* ---------- 1. Steps Card ---------- */
+    /* ---------- 1. Steps Card (All Kids + Per-Person Controls) ---------- */
     html.push('<details class="admin-card" data-section="tasks"' + (openSections.tasks ? ' open' : '') + '>');
     html.push(
       '<summary>' +
         '<span class="admin-summary-left"><span class="chevron">▸</span> Routine Steps</span>' +
-        '<span class="count-badge">' + routineTasks.length + '</span>' +
+        '<span class="count-badge">' + activeCountForKid + ' / ' + routineTasks.length + '</span>' +
       '</summary>'
     );
     html.push('<div class="admin-card-body">');
+
+    // Routine selector + Add Step button
     html.push('<div class="admin-toolbar">');
     html.push(
       '<label style="display:inline-flex;align-items:center;gap:0.5rem;">' +
@@ -128,8 +199,52 @@
         '</select>' +
       '</label>'
     );
-    html.push('<button type="button" class="btn btn-primary" id="btn-add-task">+ Add Step</button>');
+    html.push(
+      '<button type="button" class="btn btn-primary" id="btn-add-task">' +
+        (activeKidObj ? '+ Add for ' + esc(activeKidObj.name) : '+ Add Step') +
+      '</button>'
+    );
     html.push('</div>');
+
+    // Per-Person Filter Strip (All Kids | Emerson | Eden)
+    html.push('<div class="admin-scope-bar">');
+    html.push('<div class="admin-scope-pills" role="tablist" aria-label="Filter steps by child">');
+    html.push(
+      '<button type="button" role="tab" aria-selected="' + (selectedProfileFilter === 'all' ? 'true' : 'false') + '" ' +
+        'class="scope-pill' + (selectedProfileFilter === 'all' ? ' is-active' : '') + '" data-admin-kid="all">' +
+        'All Kids' +
+      '</button>'
+    );
+    profiles.forEach(function (kid) {
+      var isSel = selectedProfileFilter === kid.id;
+      var kidActive = routineTasks.filter(function (t) { return isTaskActiveForKid(t, kid.id); }).length;
+      html.push(
+        '<button type="button" role="tab" aria-selected="' + (isSel ? 'true' : 'false') + '" ' +
+          'class="scope-pill' + (isSel ? ' is-active' : '') + '" data-admin-kid="' + esc(kid.id) + '">' +
+          '<span class="scope-dot" style="background:' + esc(kid.color || '#3B5368') + ';"></span>' +
+          '<span>' + esc(kid.name) + '</span>' +
+          '<span class="scope-count">' + kidActive + '</span>' +
+        '</button>'
+      );
+    });
+    html.push('</div>');
+
+    if (activeKidObj && hasCustomOrderForKid(routineTasks, activeKidObj.id)) {
+      html.push(
+        '<button type="button" class="btn btn-sm" id="btn-reset-kid-order" title="Use the shared default step order">' +
+          'Reset ' + esc(activeKidObj.name) + '\'s order' +
+        '</button>'
+      );
+    }
+    html.push('</div>');
+
+    html.push(
+      '<p class="admin-scope-hint">' +
+        (activeKidObj
+          ? 'Showing <strong>' + esc(activeKidObj.name) + '\'s</strong> list (' + activeCountForKid + ' of ' + routineTasks.length + ' active). Toggle steps on/off or reorder ↑↓ just for ' + esc(activeKidObj.name) + '.'
+          : 'Tap a child\'s name on any step to turn it on or off for that child, or pick a child above to customize their order.') +
+      '</p>'
+    );
 
     if (routineTasks.length === 0) {
       html.push('<div class="empty-card"><p>No steps in this routine yet. Tap <strong>+ Add Step</strong> to create one.</p></div>');
@@ -137,35 +252,54 @@
       html.push('<div class="admin-list">');
       routineTasks.forEach(function (task, idx) {
         var imgSrc = task.imageDataUrl || task.image || '';
-        var isEnabled = task.enabled !== false;
-        var kidNames = '';
-        if (Array.isArray(task.profileIds) && task.profileIds.length > 0 && task.profileIds.length < profiles.length) {
-          kidNames = task.profileIds
-            .map(function (pid) {
-              var p = profiles.find(function (k) { return k.id === pid; });
-              return p ? p.name : '';
-            })
-            .filter(Boolean)
-            .join(', ');
+        var isRowActive = activeKidObj
+          ? isTaskActiveForKid(task, activeKidObj.id)
+          : task.enabled !== false;
+
+        // Per-row quick kid pills (in All Kids mode) or single kid toggle (in per-kid mode)
+        var kidControlHtml = '';
+        if (activeKidObj) {
+          kidControlHtml =
+            '<button type="button" class="switch-btn' + (isRowActive ? ' is-on' : '') + '" ' +
+              'data-toggle-kid-task="' + esc(task.id) + '" data-kid-id="' + esc(activeKidObj.id) + '" ' +
+              'title="' + (isRowActive ? 'Hide for ' + esc(activeKidObj.name) : 'Show for ' + esc(activeKidObj.name)) + '">' +
+              (isRowActive ? 'On' : 'Off') +
+            '</button>';
+        } else {
+          kidControlHtml =
+            '<div class="kid-toggle-group" role="group" aria-label="Assigned kids">' +
+              profiles.map(function (kid) {
+                var on = isTaskActiveForKid(task, kid.id);
+                return (
+                  '<button type="button" class="kid-chip-btn' + (on ? ' is-on' : '') + '" ' +
+                    'aria-pressed="' + (on ? 'true' : 'false') + '" ' +
+                    'data-toggle-kid-task="' + esc(task.id) + '" data-kid-id="' + esc(kid.id) + '" ' +
+                    'title="' + (on ? 'Turn off for ' : 'Turn on for ') + esc(kid.name) + '">' +
+                    '<span class="kid-chip-dot" style="background:' + esc(kid.color || '#3B5368') + ';"></span>' +
+                    '<span>' + esc(kid.name) + '</span>' +
+                  '</button>'
+                );
+              }).join('') +
+            '</div>';
         }
 
         html.push(
-          '<div class="admin-row' + (isEnabled ? '' : ' is-disabled') + '">' +
+          '<div class="admin-row' + (isRowActive ? '' : ' is-disabled') + '">' +
             (imgSrc
               ? '<img class="admin-thumb" src="' + esc(imgSrc) + '" alt="">'
               : '<div class="admin-thumb" style="display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:700;">★</div>') +
             '<div class="admin-row-main">' +
               '<div class="admin-row-title">' +
                 '<span>' + esc(task.title) + '</span>' +
-                (!isEnabled ? '<span class="tag-pill is-muted">Hidden</span>' : '') +
-                (kidNames ? '<span class="tag-pill">' + esc(kidNames) + ' only</span>' : '') +
+                (!isRowActive
+                  ? '<span class="tag-pill is-muted">' + (activeKidObj ? 'Off for ' + esc(activeKidObj.name) : 'Hidden') + '</span>'
+                  : '') +
               '</div>' +
               (task.hint ? '<div class="admin-row-meta">' + esc(task.hint) + '</div>' : '') +
+              (!activeKidObj ? '<div class="admin-kid-chips-row">' + kidControlHtml + '</div>' : '') +
             '</div>' +
             '<div class="admin-row-actions">' +
-              '<button type="button" class="switch-btn' + (isEnabled ? ' is-on' : '') + '" data-toggle-task="' + esc(task.id) + '" title="' + (isEnabled ? 'Hide step temporarily' : 'Show step in checklist') + '">' +
-                (isEnabled ? 'Shown' : 'Hidden') +
-              '</button>' +
+              (activeKidObj ? kidControlHtml : '') +
               '<button type="button" class="btn btn-sm" data-move-task="' + esc(task.id) + '" data-dir="-1" aria-label="Move up"' + (idx === 0 ? ' disabled' : '') + '>↑</button>' +
               '<button type="button" class="btn btn-sm" data-move-task="' + esc(task.id) + '" data-dir="1" aria-label="Move down"' + (idx === routineTasks.length - 1 ? ' disabled' : '') + '>↓</button>' +
               '<button type="button" class="btn btn-sm" data-edit-task="' + esc(task.id) + '">Edit</button>' +
@@ -311,7 +445,7 @@
 
     html.push('</div>');
     container.innerHTML = html.join('');
-    bindAdminEvents(container, ctx, routines, profiles, routineTasks);
+    bindAdminEvents(container, ctx, routines, profiles, routineTasks, activeKidObj);
   }
 
   function renderParentLock(container, ctx) {
@@ -358,7 +492,7 @@
     });
   }
 
-  function bindAdminEvents(container, ctx, routines, profiles, routineTasks) {
+  function bindAdminEvents(container, ctx, routines, profiles, routineTasks, activeKidObj) {
     // Track open state of <details> during active edits
     container.querySelectorAll('details[data-section]').forEach(function (el) {
       el.addEventListener('toggle', function () {
@@ -375,28 +509,56 @@
       });
     }
 
-    // Add step
-    var addTaskBtn = container.querySelector('#btn-add-task');
-    if (addTaskBtn) {
-      addTaskBtn.addEventListener('click', function () {
-        openTaskModal(null, selectedRoutineId, ctx);
+    // Per-person filter pills (All Kids | Emerson | Eden)
+    container.querySelectorAll('[data-admin-kid]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        selectedProfileFilter = btn.getAttribute('data-admin-kid') || 'all';
+        render(container, ctx);
+      });
+    });
+
+    // Reset per-kid custom order back to shared default order
+    var resetOrderBtn = container.querySelector('#btn-reset-kid-order');
+    if (resetOrderBtn && activeKidObj) {
+      resetOrderBtn.addEventListener('click', function () {
+        var updates = routineTasks.map(function (t) {
+          var nextMap = Object.assign({}, t.sortOrderByProfile || {});
+          delete nextMap[activeKidObj.id];
+          return Object.assign({}, t, { sortOrderByProfile: nextMap });
+        });
+        window.AppDB.saveTasksBatch(updates).then(function () {
+          ctx.toast('Reset ' + activeKidObj.name + '\'s order to default');
+        });
       });
     }
 
-    // Toggle step enabled/hidden (perfect for temporary steps like 28-day gut medicine!)
-    container.querySelectorAll('[data-toggle-task]').forEach(function (btn) {
+    // Add step (pre-targets active kid if filtering by a specific child)
+    var addTaskBtn = container.querySelector('#btn-add-task');
+    if (addTaskBtn) {
+      addTaskBtn.addEventListener('click', function () {
+        openTaskModal(null, selectedRoutineId, ctx, activeKidObj ? [activeKidObj.id] : null);
+      });
+    }
+
+    // 1-tap toggle step on/off for a specific kid
+    container.querySelectorAll('[data-toggle-kid-task]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var id = btn.getAttribute('data-toggle-task');
+        var id = btn.getAttribute('data-toggle-kid-task');
+        var kidId = btn.getAttribute('data-kid-id');
         var task = ctx.state.tasks.find(function (t) { return t.id === id; });
-        if (!task) return;
-        var nextEnabled = task.enabled === false;
-        window.AppDB.saveTask(Object.assign({}, task, { enabled: nextEnabled })).then(function () {
-          ctx.toast(nextEnabled ? '"' + task.title + '" shown on checklist' : '"' + task.title + '" hidden from checklist');
+        var kid = profiles.find(function (p) { return p.id === kidId; });
+        if (!task || !kid) return;
+
+        var res = toggleTaskForKidPayload(task, kidId, profiles);
+        window.AppDB.saveTask(res.task).then(function () {
+          ctx.toast(res.turnedOn
+            ? '"' + task.title + '" turned on for ' + kid.name
+            : '"' + task.title + '" turned off for ' + kid.name);
         });
       });
     });
 
-    // Move task up/down
+    // Move task up/down (shared order in All Kids mode, or per-kid order in Kid mode!)
     container.querySelectorAll('[data-move-task]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var id = btn.getAttribute('data-move-task');
@@ -404,11 +566,18 @@
         var idx = routineTasks.findIndex(function (t) { return t.id === id; });
         var swapIdx = idx + dir;
         if (idx < 0 || swapIdx < 0 || swapIdx >= routineTasks.length) return;
+
         var reordered = routineTasks.slice();
         var tmp = reordered[idx];
         reordered[idx] = reordered[swapIdx];
         reordered[swapIdx] = tmp;
+
         var updates = reordered.map(function (t, i) {
+          if (activeKidObj) {
+            var nextMap = Object.assign({}, t.sortOrderByProfile || {});
+            nextMap[activeKidObj.id] = i;
+            return Object.assign({}, t, { sortOrderByProfile: nextMap });
+          }
           return Object.assign({}, t, { sortOrder: i });
         });
         window.AppDB.saveTasksBatch(updates);
@@ -420,7 +589,7 @@
       btn.addEventListener('click', function () {
         var id = btn.getAttribute('data-edit-task');
         var task = ctx.state.tasks.find(function (t) { return t.id === id; });
-        if (task) openTaskModal(task, task.routineId, ctx);
+        if (task) openTaskModal(task, task.routineId, ctx, null);
       });
     });
 
@@ -432,7 +601,7 @@
         if (!task) return;
         ctx.confirm({
           title: 'Delete "' + task.title + '"?',
-          message: 'Tip: If this step is temporary (like medicine), you can tap "Shown/Hidden" to pause it instead of deleting it.',
+          message: 'Tip: If this step is temporary or only for one child, you can toggle each child\'s pill instead of deleting it.',
           confirmLabel: 'Delete Step',
           danger: true,
           onConfirm: function () {
@@ -578,12 +747,12 @@
       defaultsBtn.addEventListener('click', function () {
         ctx.confirm({
           title: 'Restore starter defaults?',
-          message: 'This resets profiles, routines, and steps back to Emerson & Eden\'s starter Bedtime routine.',
+          message: 'This resets profiles, routines, and steps back to the starter Bedtime and House Chores routines.',
           confirmLabel: 'Restore Defaults',
           danger: true,
           onConfirm: function () {
             window.AppDB.resetToStarterDefaults().then(function () {
-              ctx.toast('Restored starter bedtime routine');
+              ctx.toast('Restored starter routines');
             });
           },
         });
@@ -653,7 +822,7 @@
 
   /* ---------- Modals ---------- */
 
-  function openTaskModal(existingTask, defaultRoutineId, ctx) {
+  function openTaskModal(existingTask, defaultRoutineId, ctx, defaultProfileIds) {
     var isNew = !existingTask;
     var routines = ctx.state.routines.slice().sort(function (a, b) { return (a.sortOrder || 0) - (b.sortOrder || 0); });
     var profiles = ctx.state.profiles.slice().sort(function (a, b) { return (a.sortOrder || 0) - (b.sortOrder || 0); });
@@ -661,7 +830,6 @@
 
     var selectedArt = existingTask ? (existingTask.image || '') : (gallery[0] ? gallery[0].src : '');
     var customDataUrl = existingTask ? (existingTask.imageDataUrl || '') : '';
-    var existingProfileIds = existingTask && Array.isArray(existingTask.profileIds) ? existingTask.profileIds : [];
 
     var bodyHtml =
       '<form id="form-task">' +
@@ -683,10 +851,17 @@
           '</select>' +
         '</div>' +
         '<div class="form-field">' +
-          '<span class="form-label">Show for Kids (leave all checked for everyone)</span>' +
+          '<span class="form-label">Show for Kids (uncheck everyone to pause/hide)</span>' +
           '<div class="kid-checks">' +
             profiles.map(function (kid) {
-              var checked = existingProfileIds.length === 0 || existingProfileIds.indexOf(kid.id) >= 0;
+              var checked;
+              if (existingTask) {
+                checked = isTaskActiveForKid(existingTask, kid.id);
+              } else if (Array.isArray(defaultProfileIds) && defaultProfileIds.length > 0) {
+                checked = defaultProfileIds.indexOf(kid.id) >= 0;
+              } else {
+                checked = true;
+              }
               return '<label class="kid-check-label">' +
                 '<input type="checkbox" name="tf-kid" value="' + esc(kid.id) + '"' + (checked ? ' checked' : '') + '>' +
                 '<span>' + esc(kid.name) + '</span>' +
@@ -771,7 +946,9 @@
 
         var checkedKids = Array.prototype.slice.call(modalBody.querySelectorAll('input[name="tf-kid"]:checked'))
           .map(function (el) { return el.value; });
-        var profileIds = checkedKids.length === profiles.length || checkedKids.length === 0 ? [] : checkedKids;
+
+        var enabled = checkedKids.length > 0;
+        var profileIds = (checkedKids.length === 0 || checkedKids.length >= profiles.length) ? [] : checkedKids;
 
         var payload = Object.assign({}, existingTask || {}, {
           title: title,
@@ -780,7 +957,7 @@
           image: selectedArt,
           imageDataUrl: customDataUrl,
           profileIds: profileIds,
-          enabled: existingTask ? existingTask.enabled !== false : true,
+          enabled: enabled,
         });
 
         selectedRoutineId = routineId;

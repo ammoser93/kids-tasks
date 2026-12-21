@@ -11,7 +11,7 @@ A calm, Kindle-style picture-first routine checklist PWA designed for young kids
   - **House Chores (7 Steps):** Sweep the floor, Mop the floor, Wipe baseboards, Fold clothes, Help with dishes, Pick up bedroom, Pick up living room.
 - **Manual Reset Only:** Progress never disappears automatically—tap **Reset** whenever you are ready to start fresh.
 - **Fireworks Celebration:** Checking off the final step launches a colorful on-screen fireworks display with an optional gentle celebration chime (and a **Fireworks!** replay button).
-- **Parent Admin (`#admin`):** Add, edit, reorder, hide/show temporary steps, upload custom photos or pick from the built-in storybook gallery, add future routines (Morning, After School, Chores), manage kid profiles, turn on an optional hold-to-unlock Parent Lock, and export/import JSON backups.
+- **Parent Admin (`#admin`):** Customize steps for **All Kids** or individually per child (**Emerson** / **Eden**) with 1-tap kid toggles on every step, independent per-child step ordering, custom photo upload or built-in storybook artwork gallery, multi-routine support, optional hold-to-unlock Parent Lock, and JSON Export/Import backups.
 - **Kindle Calm Display (`Aa`):** Switch live between **Paper**, **Sepia**, and **Night** themes, plus Text Size and Line Spacing.
 - **Installable Offline PWA:** Works offline on phones and tablets with an adaptive star-and-checkmark icon centered inside the safe zone for both Android circles and iPhone rounded squares.
 
